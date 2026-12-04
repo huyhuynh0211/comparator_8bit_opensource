@@ -1,0 +1,100 @@
+* comparator_8bit - post-layout, WORST-CASE delay testbench
+* Moi canh duoc do la 1 bit doi, tu vector da chon de di qua critical path
+* (tim bang exhaustive search 65536 x 16 transition, NLDM sky130 tt).
+* Cac canh "setup" (doi nhieu bit) chi de dat vector ban dau, KHONG do.
+.lib /home/huyhuynh/pdk/sky130A/libs.tech/combined/sky130.lib.spice tt
+.include ../magic/comparator_8bit.rcx.spice
+
+Vdd VDD 0 1.8
+
+* ---- bang vector (A, B hex; A,B la so co dau two's complement) ----
+* t=    0n  A=0x01 B=0x00  [init]
+* t=    1n  A=0x01 B=0x04  [DO]  B[2] up -> GT f, LT r
+* t=    4n  A=0x01 B=0x00  [DO]  B[2] dn -> GT r, LT f
+* t=    7n  A=0x02 B=0x02  [setup]
+* t=   10n  A=0x02 B=0x00  [DO]  B[1] dn -> GT r, EQ f
+* t=   13n  A=0x02 B=0x03  [setup]
+* t=   16n  A=0x02 B=0x01  [DO]  B[1] dn -> GT r, LT f
+* t=   19n  A=0x02 B=0x03  [DO]  B[1] up -> GT f, LT r
+* t=   22n  A=0x00 B=0x80  [setup]
+* t=   25n  A=0x80 B=0x80  [DO]  A[7] up -> GT f, EQ r
+* t=   28n  A=0x00 B=0x80  [DO]  A[7] dn -> GT r, EQ f
+* t=   31n  A=0x00 B=0x81  [setup]
+* t=   34n  A=0x80 B=0x81  [DO]  A[7] up -> GT f, LT r
+* t=   37n  A=0x00 B=0x10  [setup]
+* t=   40n  A=0x00 B=0x00  [DO]  B[4] dn -> EQ r, LT f
+* t=   43n  A=0x00 B=0x04  [DO]  B[2] up -> EQ f, LT r
+* t=   46n  A=0x00 B=0x00  [DO]  B[2] dn -> EQ r, LT f
+* t=   49n  A=0x00 B=0x40  [DO]  B[6] up -> EQ f, LT r
+
+Va7 A[7] 0 PWL(0n 0 25n 0 25.020n 1.8 28n 1.8 28.020n 0 34n 0 34.020n 1.8 37n 1.8 37.020n 0)
+Va6 A[6] 0 0
+Va5 A[5] 0 0
+Va4 A[4] 0 0
+Va3 A[3] 0 0
+Va2 A[2] 0 0
+Va1 A[1] 0 PWL(0n 0 7n 0 7.020n 1.8 22n 1.8 22.020n 0)
+Va0 A[0] 0 PWL(0n 1.8 7n 1.8 7.020n 0)
+Vb7 B[7] 0 PWL(0n 0 22n 0 22.020n 1.8 37n 1.8 37.020n 0)
+Vb6 B[6] 0 PWL(0n 0 49n 0 49.020n 1.8)
+Vb5 B[5] 0 0
+Vb4 B[4] 0 PWL(0n 0 37n 0 37.020n 1.8 40n 1.8 40.020n 0)
+Vb3 B[3] 0 0
+Vb2 B[2] 0 PWL(0n 0 1n 0 1.020n 1.8 4n 1.8 4.020n 0 43n 0 43.020n 1.8 46n 1.8 46.020n 0)
+Vb1 B[1] 0 PWL(0n 0 7n 0 7.020n 1.8 10n 1.8 10.020n 0 13n 0 13.020n 1.8 16n 1.8 16.020n 0 19n 0 19.020n 1.8 22n 1.8 22.020n 0)
+Vb0 B[0] 0 PWL(0n 0 13n 0 13.020n 1.8 22n 1.8 22.020n 0 31n 0 31.020n 1.8 37n 1.8 37.020n 0)
+
+* Thu tu pin phai GIONG dong .subckt trong comparator_8bit.rcx.spice
+* (.subckt hien tai cua ban: ... LT GT EQ VDD GND)
+XDUT A[7] A[6] A[5] A[4] A[3] A[2] A[1] A[0] B[7] B[6] B[5] B[4] B[3] B[2] B[1] B[0] LT GT EQ VDD GND comparator_8bit
+
+Clt LT 0 10f
+Ceq EQ 0 10f
+Cgt GT 0 10f
+
+.tran 2p 53n
+
+.meas tran d1_gt_f      TRIG v(B[2]) VAL=0.9 TD=0.900n RISE=1 TARG v(GT) VAL=0.9 TD=0.900n FALL=1
+.meas tran d1_lt_r      TRIG v(B[2]) VAL=0.9 TD=0.900n RISE=1 TARG v(LT) VAL=0.9 TD=0.900n RISE=1
+.meas tran d2_gt_r      TRIG v(B[2]) VAL=0.9 TD=3.900n FALL=1 TARG v(GT) VAL=0.9 TD=3.900n RISE=1
+.meas tran d2_lt_f      TRIG v(B[2]) VAL=0.9 TD=3.900n FALL=1 TARG v(LT) VAL=0.9 TD=3.900n FALL=1
+.meas tran d3_gt_r      TRIG v(B[1]) VAL=0.9 TD=9.900n FALL=1 TARG v(GT) VAL=0.9 TD=9.900n RISE=1
+.meas tran d3_eq_f      TRIG v(B[1]) VAL=0.9 TD=9.900n FALL=1 TARG v(EQ) VAL=0.9 TD=9.900n FALL=1
+.meas tran d4_gt_r      TRIG v(B[1]) VAL=0.9 TD=15.900n FALL=1 TARG v(GT) VAL=0.9 TD=15.900n RISE=1
+.meas tran d4_lt_f      TRIG v(B[1]) VAL=0.9 TD=15.900n FALL=1 TARG v(LT) VAL=0.9 TD=15.900n FALL=1
+.meas tran d5_gt_f      TRIG v(B[1]) VAL=0.9 TD=18.900n RISE=1 TARG v(GT) VAL=0.9 TD=18.900n FALL=1
+.meas tran d5_lt_r      TRIG v(B[1]) VAL=0.9 TD=18.900n RISE=1 TARG v(LT) VAL=0.9 TD=18.900n RISE=1
+.meas tran d6_gt_f      TRIG v(A[7]) VAL=0.9 TD=24.900n RISE=1 TARG v(GT) VAL=0.9 TD=24.900n FALL=1
+.meas tran d6_eq_r      TRIG v(A[7]) VAL=0.9 TD=24.900n RISE=1 TARG v(EQ) VAL=0.9 TD=24.900n RISE=1
+.meas tran d7_gt_r      TRIG v(A[7]) VAL=0.9 TD=27.900n FALL=1 TARG v(GT) VAL=0.9 TD=27.900n RISE=1
+.meas tran d7_eq_f      TRIG v(A[7]) VAL=0.9 TD=27.900n FALL=1 TARG v(EQ) VAL=0.9 TD=27.900n FALL=1
+.meas tran d8_gt_f      TRIG v(A[7]) VAL=0.9 TD=33.900n RISE=1 TARG v(GT) VAL=0.9 TD=33.900n FALL=1
+.meas tran d8_lt_r      TRIG v(A[7]) VAL=0.9 TD=33.900n RISE=1 TARG v(LT) VAL=0.9 TD=33.900n RISE=1
+.meas tran d9_eq_r      TRIG v(B[4]) VAL=0.9 TD=39.900n FALL=1 TARG v(EQ) VAL=0.9 TD=39.900n RISE=1
+.meas tran d9_lt_f      TRIG v(B[4]) VAL=0.9 TD=39.900n FALL=1 TARG v(LT) VAL=0.9 TD=39.900n FALL=1
+.meas tran d10_eq_f     TRIG v(B[2]) VAL=0.9 TD=42.900n RISE=1 TARG v(EQ) VAL=0.9 TD=42.900n FALL=1
+.meas tran d10_lt_r     TRIG v(B[2]) VAL=0.9 TD=42.900n RISE=1 TARG v(LT) VAL=0.9 TD=42.900n RISE=1
+.meas tran d11_eq_r     TRIG v(B[2]) VAL=0.9 TD=45.900n FALL=1 TARG v(EQ) VAL=0.9 TD=45.900n RISE=1
+.meas tran d11_lt_f     TRIG v(B[2]) VAL=0.9 TD=45.900n FALL=1 TARG v(LT) VAL=0.9 TD=45.900n FALL=1
+.meas tran d12_eq_f     TRIG v(B[6]) VAL=0.9 TD=48.900n RISE=1 TARG v(EQ) VAL=0.9 TD=48.900n FALL=1
+.meas tran d12_lt_r     TRIG v(B[6]) VAL=0.9 TD=48.900n RISE=1 TARG v(LT) VAL=0.9 TD=48.900n RISE=1
+
+.meas tran tpd_gt_r PARAM='max(max(max(d2_gt_r,d3_gt_r),d4_gt_r),d7_gt_r)'
+.meas tran tpd_gt_f PARAM='max(max(max(d1_gt_f,d5_gt_f),d6_gt_f),d8_gt_f)'
+.meas tran tpd_lt_r PARAM='max(max(max(max(d1_lt_r,d5_lt_r),d8_lt_r),d10_lt_r),d12_lt_r)'
+.meas tran tpd_lt_f PARAM='max(max(max(d2_lt_f,d4_lt_f),d9_lt_f),d11_lt_f)'
+.meas tran tpd_eq_r PARAM='max(max(d6_eq_r,d9_eq_r),d11_eq_r)'
+.meas tran tpd_eq_f PARAM='max(max(max(d3_eq_f,d7_eq_f),d10_eq_f),d12_eq_f)'
+.meas tran tpd_max PARAM='max(max(max(max(max(tpd_gt_r,tpd_gt_f),tpd_lt_r),tpd_lt_f),tpd_eq_r),tpd_eq_f)'
+.meas tran tmin    PARAM='tpd_max+0.2n'
+.meas tran fmax    PARAM='1/tmin'
+
+* cong suat trung binh tren TOAN BO chuoi vector (khong so sanh truc tiep voi tb cu)
+.meas tran iavg AVG i(Vdd) FROM=1n TO=53n
+.meas tran pavg PARAM='-1.8*iavg'
+
+.control
+write comparator_8bit_worst.raw
+.endc
+
+.end

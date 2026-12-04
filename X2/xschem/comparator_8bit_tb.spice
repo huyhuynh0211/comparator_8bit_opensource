@@ -1,0 +1,84 @@
+** sch_path: /home/huyhuynh/Documents/nam3ky1/VLSIdesign/project/X/xschem/comparator_8bit_tb.sch
+**.SUBCKT comparator_8bit_tb
+x1 A7 A6 A5 A4 A3 A2 A1 A0 B7 B6 B5 B4 B3 B2 B1 B0 GT EQ LT VDD GND comparator_8bit
+**** begin user architecture code
+
+
+.lib /home/huyhuynh/pdk/sky130A/libs.tech/combined/sky130.lib.spice tt
+.include /home/huyhuynh/pdk/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
+
+
+
+* ---- Supply
+Vvdd VDD 0 DC 1.8
+
+Va0 A0 0 PULSE(0 1.8   4n 50p 50p   3.95n    8n)
+Va1 A1 0 PULSE(0 1.8   8n 50p 50p   7.95n   16n)
+Va2 A2 0 PULSE(0 1.8  16n 50p 50p  15.95n   32n)
+Va3 A3 0 PULSE(0 1.8  32n 50p 50p  31.95n   64n)
+Va4 A4 0 PULSE(0 1.8  64n 50p 50p  63.95n  128n)
+Va5 A5 0 PULSE(0 1.8 128n 50p 50p 127.95n  256n)
+Va6 A6 0 PULSE(0 1.8 256n 50p 50p 255.95n  512n)
+Va7 A7 0 PULSE(0 1.8 512n 50p 50p 511.95n 1024n)
+
+Vb0 B0 0 DC 1.8
+Vb1 B1 0 DC 0
+Vb2 B2 0 DC 0
+Vb3 B3 0 DC 0
+Vb4 B4 0 DC 0
+Vb5 B5 0 DC 0
+Vb6 B6 0 DC 0
+Vb7 B7 0 DC 0
+
+Clt LT 0 10f
+Ceq EQ 0 10f
+Cgt GT 0 10f
+
+.control
+  tran 10p 1024n
+  write comparator_8bit_tb.raw
+.endc
+
+**** end user architecture code
+**.ENDS
+
+* expanding   symbol:  comparator_8bit.sym # of pins=7
+** sym_path: /home/huyhuynh/Documents/nam3ky1/VLSIdesign/project/X/xschem/comparator_8bit.sym
+** sch_path: /home/huyhuynh/Documents/nam3ky1/VLSIdesign/project/X/xschem/comparator_8bit.sch
+.SUBCKT comparator_8bit A[7] A[6] A[5] A[4] A[3] A[2] A[1] A[0] B[7] B[6] B[5] B[4] B[3] B[2] B[1] B[0] GT EQ LT VDD GND
+*.ipin A[7],A[6],A[5],A[4],A[3],A[2],A[1],A[0]
+*.ipin B[7],B[6],B[5],B[4],B[3],B[2],B[1],B[0]
+*.opin GT
+*.opin EQ
+*.opin LT
+*.iopin VDD
+*.iopin GND
+x26 A[7] GND GND VDD VDD net2 sky130_fd_sc_hd__inv_1
+x19 B[6] GND GND VDD VDD net1 sky130_fd_sc_hd__inv_1
+x20 B[5] GND GND VDD VDD net3 sky130_fd_sc_hd__inv_1
+x21 B[4] GND GND VDD VDD net21 sky130_fd_sc_hd__inv_1
+x22 B[3] GND GND VDD VDD net4 sky130_fd_sc_hd__inv_1
+x23 B[2] GND GND VDD VDD net5 sky130_fd_sc_hd__inv_1
+x24 B[1] GND GND VDD VDD net6 sky130_fd_sc_hd__inv_1
+x25 B[0] GND GND VDD VDD net7 sky130_fd_sc_hd__inv_1
+x1 net2 B[7] A[6] net1 GND GND VDD VDD net8 sky130_fd_sc_hd__a22oi_1
+x2 A[6] net1 A[5] net3 GND GND VDD VDD net22 sky130_fd_sc_hd__o22ai_1
+x3 net3 A[5] A[4] net21 GND GND VDD VDD net9 sky130_fd_sc_hd__a22oi_1
+x4 net21 A[4] A[3] net4 GND GND VDD VDD net10 sky130_fd_sc_hd__o22ai_1
+x5 net4 A[3] A[2] net5 GND GND VDD VDD net13 sky130_fd_sc_hd__a22oi_1
+x6 A[2] net5 A[1] net6 GND GND VDD VDD net11 sky130_fd_sc_hd__o22ai_1
+x7 net6 A[1] A[0] net7 GND GND VDD VDD net12 sky130_fd_sc_hd__a22oi_1
+x8 net7 A[0] B[7] net2 GND GND VDD VDD net14 sky130_fd_sc_hd__o22ai_1
+x9 net9 net22 net8 GND GND VDD VDD net16 sky130_fd_sc_hd__o21ai_1
+x10 net10 net22 GND GND VDD VDD net15 sky130_fd_sc_hd__nor2_1
+x11 net12 net11 net13 GND GND VDD VDD net17 sky130_fd_sc_hd__o21ai_1
+x12 net11 net14 GND GND VDD VDD net18 sky130_fd_sc_hd__nor2_1
+x27 B[7] net2 GND GND VDD VDD l7 sky130_fd_sc_hd__nor2_1
+x28 net15 net18 GND GND VDD VDD net20 sky130_fd_sc_hd__nand2_1
+x13 net17 net15 net16 GND GND VDD VDD net19 sky130_fd_sc_hd__a21oi_1
+x29 l7 net19 GND GND VDD VDD GT sky130_fd_sc_hd__nor2_1
+x30 net16 net17 net20 GND GND VDD VDD EQ sky130_fd_sc_hd__nor3_1
+x31 net19 net20 l7 GND GND VDD VDD LT sky130_fd_sc_hd__a21o_1
+.ENDS
+
+.end

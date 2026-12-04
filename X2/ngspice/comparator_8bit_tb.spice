@@ -1,0 +1,47 @@
+.lib /home/huyhuynh/pdk/sky130A/libs.tech/combined/sky130.lib.spice tt
+.include ../magic/comparator_8bit.rcx.spice
+
+Vdd VDD 0 1.8
+
+Va7 A[7] 0 0
+Va6 A[6] 0 0
+Va5 A[5] 0 0
+Va4 A[4] 0 0
+Va3 A[3] 0 0
+Va2 A[2] 0 0
+Va1 A[1] 0 1.8
+Va0 A[0] 0 0
+
+Vb7 B[7] 0 0
+Vb6 B[6] 0 0
+Vb5 B[5] 0 0
+Vb4 B[4] 0 0
+Vb3 B[3] 0 0
+Vb2 B[2] 0 PULSE(0 1.8 2n 20p 20p 5n 10n)
+Vb1 B[1] 0 0
+Vb0 B[0] 0 1.8
+
+XDUT A[7] A[6] A[5] A[4] A[3] A[2] A[1] A[0] B[7] B[6] B[5] B[4] B[3] B[2] B[1] B[0] LT GT EQ VDD GND comparator_8bit
+
+Clt LT 0 10f
+Ceq EQ 0 10f
+Cgt GT 0 10f
+
+.tran 5p 20n
+.meas tran tpd_lt_r TRIG v(B[2]) VAL=0.9 RISE=1 TARG v(LT) VAL=0.9 RISE=1
+.meas tran tpd_lt_f TRIG v(B[2]) VAL=0.9 FALL=1 TARG v(LT) VAL=0.9 FALL=1
+
+.meas tran tpd_gt_f TRIG v(B[2]) VAL=0.9 RISE=1 TARG v(GT) VAL=0.9 FALL=1
+.meas tran tpd_gt_r TRIG v(B[2]) VAL=0.9 FALL=1 TARG v(GT) VAL=0.9 RISE=1
+
+.meas tran iavg AVG i(Vdd) FROM=2n TO=12n
+.meas tran tpd_max PARAM='max(max(tpd_lt_r,tpd_lt_f),max(tpd_gt_r,tpd_gt_f))'
+.meas tran tmin    PARAM='tpd_max+0.2n'
+.meas tran fmax    PARAM='1/tmin'
+.meas tran pavg    PARAM='-1.8*iavg'
+
+.control
+write comparator_8bit.rcx.raw
+.endc
+
+.end
