@@ -302,7 +302,7 @@ Final result: Circuits match uniquely.
 -----------------------------------------
 Finish comparing spice netlist of comparator_8bit between:
 Circuit 1: /home/huyhuynh/Documents/nam3ky1/VLSIdesign/project/X2/xschem/comparator_8bit.spice (last modified: 2026-11-25 01:32:15)
-Circuit 2: /home/huyhuynh/Documents/nam3ky1/VLSIdesign/project/X2/magic/comparator_8bit.spice (last modified: 2026-11-29 22:31:40)
+Circuit 2: /home/huyhuynh/Documents/nam3ky1/VLSIdesign/project/X2/magic/comparator_8bit.spice (last modified: 2026-12-08 13:29:03)
 Final result: Circuits match uniquely!
 Report file: comparator_8bit.log
 -----------------------------------------
